@@ -9,5 +9,6 @@ fun Medicine.toEntity(): MedicineEntity =
         medicineName = medicineName,
         medicineDosage = medicineDosage,
         medicineTime = medicineTime,
-        medicineIsTaken = medicineIsTaken
+        medicineDays = medicineDays,
+        takenDates = takenDates
     )

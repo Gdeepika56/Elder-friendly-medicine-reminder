@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import com.example.medicinereminder.data.dao.MedicineDao
 import com.example.medicinereminder.data.local.MedicineEntity
 
-@Database(entities = [MedicineEntity::class], version = 1, exportSchema = true)
+@Database(entities = [MedicineEntity::class], version =4 , exportSchema = true)
 abstract class AppDatabase: RoomDatabase() {
 
     abstract fun medicineDao(): MedicineDao
@@ -23,7 +23,9 @@ abstract class AppDatabase: RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "medicine_db"
-                ).build()
+                )
+                    .fallbackToDestructiveMigration()
+                    .build()
                 INSTANCE = instance
                 instance
             }

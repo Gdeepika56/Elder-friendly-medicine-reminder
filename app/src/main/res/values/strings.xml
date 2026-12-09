@@ -1,3 +1,4 @@
 <resources>
-    <string name="app_name">MedicineReminder</string>
+    <string name="app_name">PST</string>
+    <string name="app_tagline">Pill. Spill. Take.</string>
 </resources>

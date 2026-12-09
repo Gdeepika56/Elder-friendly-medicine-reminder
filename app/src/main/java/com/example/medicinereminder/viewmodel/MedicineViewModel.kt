@@ -1,6 +1,8 @@
 package com.example.medicinereminder.viewmodel
 
 import android.content.Context
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -41,15 +43,36 @@ class MedicineViewModel(private val repository: MedicineRepository): ViewModel()
 
     fun addMedicines(context: Context, medicine:Medicine){
        viewModelScope.launch {
-           repository.addMedicine(medicine)
-           ReminderScheduler.schedule(context, medicine)
+           // Must schedule with the DB-generated id, not the placeholder 0 the new
+           // medicine arrives with - two medicines added back-to-back would otherwise
+           // both alarm-schedule under request code 0 and silently cancel each other.
+           val newId = repository.addMedicine(medicine)
+           val savedMedicine = medicine.copy(medicineId = newId.toInt())
+           ReminderScheduler.ensureExactAlarmPermission(context)
+           ReminderScheduler.schedule(context, savedMedicine)
        }
     }
 
-    fun onMedicineTaken(context:Context,medicine: Medicine){
+    @RequiresApi(Build.VERSION_CODES.O)
+    fun onMedicineTaken(context:Context, medicine: Medicine){
         viewModelScope.launch {
-            repository.markAsTaken(medicine)
-            ReminderScheduler.cancel(context,medicine.medicineId)
+            val today = java.time.LocalDate.now().toString()
+
+            val takenList = if(medicine.takenDates.isBlank())
+                mutableListOf()
+            else
+                medicine.takenDates.split(",").toMutableList()
+
+            if(!takenList.contains(today)){
+                takenList.add(today)
+            }
+
+            val updatedMedicine = medicine.copy(
+                takenDates = takenList.joinToString(",")
+            )
+
+            repository.updateMedicine(updatedMedicine)
+
         }
     }
 
@@ -64,11 +87,11 @@ class MedicineViewModel(private val repository: MedicineRepository): ViewModel()
         viewModelScope.launch {
             val snoozeMs =snoozeMinutes * 60 * 1000L
 
-            val updated = medicine.copy(
-                medicineTime = System.currentTimeMillis() + snoozeMs
-            )
-
-            repository.updateMedicine(updated)
+//            val updated = medicine.copy(
+//                medicineTime = System.currentTimeMillis() + snoozeMs
+//            )
+//
+//            repository.updateMedicine(updated)
 
             ReminderScheduler.snooze(context,medicine,snoozeMs)
         }
@@ -86,10 +109,26 @@ class MedicineViewModel(private val repository: MedicineRepository): ViewModel()
     }
 
 
-    fun deleteMedicine(context: Context, medicine: Medicine){
+    fun deleteMedicine(context: Context, medicine: Medicine, day:String){
         viewModelScope.launch {
-            repository.deleteMedicine(medicine)
-            ReminderScheduler.cancel(context, medicine.medicineId)
+            // isNotBlank() matters here: "".split(",") returns [""], a one-element list,
+            // not an empty one - without filtering that out, a medicine that already had
+            // blank days could never take the fully-delete branch below.
+            val remainingDays = medicine.medicineDays
+                .split(",")
+                .filter { it.isNotBlank() && it != day }
+
+            if(remainingDays.isEmpty()){
+                repository.deleteMedicine(medicine)
+                ReminderScheduler.cancel(context,medicine.medicineId)
+            }
+            else{
+                val updated = medicine.copy(
+                    medicineDays = remainingDays.joinToString(",")
+                )
+
+                repository.updateMedicine(updated)
+            }
         }
     }
 }

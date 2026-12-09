@@ -50,6 +50,12 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation("androidx.compose.runtime:runtime-livedata")
+    implementation(libs.androidx.appcompat)
+    implementation(libs.material)
+    implementation(libs.androidx.activity)
+    implementation(libs.androidx.constraintlayout)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -68,7 +74,40 @@ dependencies {
     implementation ("androidx.navigation:navigation-compose:2.7.7")
     implementation ("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.4")
 
+    implementation ("androidx.core:core-ktx:1.12.0")
+
+    implementation ("androidx.activity:activity-compose:1.8.2")
+
+    implementation ("androidx.compose.ui:ui:1.6.0")
+    implementation ("androidx.compose.material3:material3:1.2.1")
+
     val work_version = "2.10.0"
     implementation ("androidx.work:work-runtime-ktx:$work_version")
     implementation ("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+    // .await() extension for Google Play Services Task<T>, used by ML Kit's translate API.
+    implementation ("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
+
+    // On-device OCR: bundled model (no Play Services download step, works fully offline,
+    // important for elderly users who may not have a reliable connection when scanning).
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+
+    // On-device translation: downloads a small per-language model once, then works fully
+    // offline - no API calls, no tokens, for translating scanned medicine info.
+    implementation("com.google.mlkit:translate:17.0.3")
+
+    // CameraX for the scan preview - lifecycle-aware, far less boilerplate than Camera2 directly.
+    val camerax_version = "1.3.4"
+    implementation("androidx.camera:camera-core:$camerax_version")
+    implementation("androidx.camera:camera-camera2:$camerax_version")
+    implementation("androidx.camera:camera-lifecycle:$camerax_version")
+    implementation("androidx.camera:camera-view:$camerax_version")
+
+    // openFDA drug label lookup, for the scanned-name -> plain-language purpose pipeline.
+    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.11.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
+    // Persisted user settings (theme, language) - small enough that DataStore's plain
+    // key-value Preferences store is a better fit than pulling in a Room table for it.
+    implementation("androidx.datastore:datastore-preferences:1.1.1")
 }

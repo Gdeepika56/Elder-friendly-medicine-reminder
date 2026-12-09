@@ -5,5 +5,6 @@ data class Medicine(
     val medicineName :String,
     val medicineDosage:String,
     val medicineTime:Long,
-    val medicineIsTaken:Boolean = false
+    val medicineDays: String,
+    val takenDates:String =""
 )

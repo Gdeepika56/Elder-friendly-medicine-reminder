@@ -15,6 +15,7 @@ data class MedicineEntity (
     val medicineDosage:String,
     @ColumnInfo(name = "medicineTime")
     val medicineTime:Long,
-    @ColumnInfo(name = "medicineIsTaken")
-    val medicineIsTaken:Boolean
+    @ColumnInfo(name="medicineDays")
+    val medicineDays:String,
+    val takenDates:String = ""
 )
